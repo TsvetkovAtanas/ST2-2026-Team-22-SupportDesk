@@ -18,6 +18,7 @@
 
 <p>
     <a href="/tickets/{{ ticket.id }}/edit">Edit</a>
+    <a href="/tickets/{{ ticket.id }}/triage">Suggest with AI</a>
     <form method="post" action="/tickets/{{ ticket.id }}/delete" style="display:inline">
         <button type="submit">Delete</button>
     </form>

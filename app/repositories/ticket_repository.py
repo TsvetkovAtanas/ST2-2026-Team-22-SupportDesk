@@ -60,3 +60,11 @@ class TicketRepository:
 
 def get_ticket_repository(db: Session = Depends(get_db)) -> TicketRepository:
     return TicketRepository(db)
+
+def apply_triage(self, ticket: Ticket, category: Category, priority: Priority) -> Ticket:
+    """Save an accepted triage suggestion (category and priority only)."""
+    ticket.category = category
+    ticket.priority = priority
+    self.db.commit()
+    self.db.refresh(ticket)
+    return ticket

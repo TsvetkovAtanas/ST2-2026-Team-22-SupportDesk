@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}AI triage · Ticket #{{ ticket.id }}{% endblock %}
+
+{% block content %}
+<h1>AI triage: #{{ ticket.id }} {{ ticket.title }}</h1>
+
+{% if used_fallback %}
+    <p class="error">The AI model is unavailable; this suggestion comes from keyword rules.</p>
+{% endif %}
+
+<table>
+    <tr><th></th><th>Current</th><th>Suggested</th></tr>
+    <tr><td>Category</td><td>{{ ticket.category.value }}</td><td><strong>{{ suggestion.category.value }}</strong></td></tr>
+    <tr><td>Priority</td><td>{{ ticket.priority.value }}</td><td><strong>{{ suggestion.priority.value }}</strong></td></tr>
+</table>
+
+<p><strong>Reason:</strong> {{ suggestion.reason }}</p>
+
+<form method="post" action="/tickets/{{ ticket.id }}/triage/accept" style="display:inline">
+    <input type="hidden" name="category" value="{{ suggestion.category.value }}">
+    <input type="hidden" name="priority" value="{{ suggestion.priority.value }}">
+    <button type="submit">Accept suggestion</button>
+</form>
+<a href="/tickets/{{ ticket.id }}">Ignore</a>
+{% endblock %}

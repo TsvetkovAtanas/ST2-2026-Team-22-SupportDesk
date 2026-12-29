@@ -11,6 +11,7 @@ from app.repositories.ticket_repository import TicketRepository, get_ticket_repo
 from app.repositories.customer_repository import CustomerRepository, get_customer_repository
 from app.repositories.agent_repository import AgentRepository, get_agent_repository
 from app.repositories.comment_repository import CommentRepository, get_comment_repository
+from app.services.triage_service import TriageService, get_triage_service
 
 router = APIRouter(prefix="/tickets")
 
@@ -18,6 +19,7 @@ Tickets = Annotated[TicketRepository, Depends(get_ticket_repository)]
 Customers = Annotated[CustomerRepository, Depends(get_customer_repository)]
 Agents = Annotated[AgentRepository, Depends(get_agent_repository)]
 Comments = Annotated[CommentRepository, Depends(get_comment_repository)]
+Triage = Annotated[TriageService, Depends(get_triage_service)]
 
 def render_form(request, ticket, form, errors, customers: Customers, agents: Agents, status_code=200):
     """Render the ticket form with everything its dropdowns need."""
@@ -181,4 +183,32 @@ def add_comment(
 
     
     comments.create(ticket.id, ticket.assigned_agent_id, data)
+    return RedirectResponse(f"/tickets/{ticket_id}", status_code=303)
+
+@router.get("/{ticket_id}/triage")
+def triage_ticket(ticket_id: int, request: Request, tickets: Tickets, triage: Triage):
+    ticket = tickets.get(ticket_id)
+    if ticket is None:
+        raise HTTPException(status_code=404)
+    suggestion, used_fallback = triage.suggest(ticket)
+    return templates.TemplateResponse(
+        request=request, name="tickets/triage.html",
+        context={"ticket": ticket, "suggestion": suggestion, "used_fallback": used_fallback},
+    )
+
+
+@router.post("/{ticket_id}/triage/accept")
+def accept_triage(
+    ticket_id: int, tickets: Tickets,
+    category: Annotated[str, Form()] = "",
+    priority: Annotated[str, Form()] = "",
+):
+    ticket = tickets.get(ticket_id)
+    if ticket is None:
+        raise HTTPException(status_code=404)
+    cat = parse_enum(Category, category)
+    prio = parse_enum(Priority, priority)
+    if cat is None or prio is None:
+        raise HTTPException(status_code=400, detail="Invalid category or priority")
+    tickets.apply_triage(ticket, cat, prio)
     return RedirectResponse(f"/tickets/{ticket_id}", status_code=303)
