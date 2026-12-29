@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Tickets{% endblock %}
+
+{% block content %}
+<h1>Tickets</h1>
+
+<p><a href="/tickets/new">+ New ticket</a></p>
+
+{# GET form: filters appear in the URL, e.g. /tickets?status=Open&priority=High #}
+<form method="get" action="/tickets">
+    <label>Status
+        <select name="status">
+            <option value="">All</option>
+            {% for s in statuses %}
+                <option value="{{ s.value }}" {% if selected_status == s.value %}selected{% endif %}>{{ s.value }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Priority
+        <select name="priority">
+            <option value="">All</option>
+            {% for p in priorities %}
+                <option value="{{ p.value }}" {% if selected_priority == p.value %}selected{% endif %}>{{ p.value }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button type="submit">Filter</button>
+    <a href="/tickets">Clear</a>
+</form>
+
+{% if tickets %}
+<table>
+    <thead>
+        <tr>
+            <th>#</th><th>Title</th><th>Customer</th><th>Agent</th>
+            <th>Status</th><th>Priority</th><th>Category</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in tickets %}
+        <tr>
+            <td>{{ t.id }}</td>
+            <td><a href="/tickets/{{ t.id }}">{{ t.title }}</a></td>
+            <td>{{ t.customer.name }}</td>
+            <td>{{ t.agent.name }}</td>
+            <td>{{ t.status.value }}</td>
+            <td>{{ t.priority.value }}</td>
+            <td>{{ t.category.value }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+    <p>No tickets found.</p>
+{% endif %}
+{% endblock %}

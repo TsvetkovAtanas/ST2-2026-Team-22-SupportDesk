@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}{% if ticket %}Edit ticket{% else %}New ticket{% endif %}{% endblock %}
+
+{% block content %}
+<h1>{% if ticket %}Edit ticket #{{ ticket.id }}{% else %}New ticket{% endif %}</h1>
+
+<form method="post" action="{% if ticket %}/tickets/{{ ticket.id }}{% else %}/tickets{% endif %}">
+
+    <p>
+        <label for="title">Title</label><br>
+        <input id="title" name="title" value="{{ form.title or '' }}">
+        {% if errors.title %}<span class="error">{{ errors.title }}</span>{% endif %}
+    </p>
+
+    <p>
+        <label for="description">Description</label><br>
+        <textarea id="description" name="description" rows="5" cols="60">{{ form.description or '' }}</textarea>
+        {% if errors.description %}<span class="error">{{ errors.description }}</span>{% endif %}
+    </p>
+
+    <p>
+        <label for="customer_id">Customer</label><br>
+        <select id="customer_id" name="customer_id">
+            <option value="">— choose —</option>
+            {% for c in customers %}
+                <option value="{{ c.id }}" {% if form.customer_id|string == c.id|string %}selected{% endif %}>{{ c.name }} ({{ c.company }})</option>
+            {% endfor %}
+        </select>
+        {% if errors.customer_id %}<span class="error">{{ errors.customer_id }}</span>{% endif %}
+    </p>
+
+    <p>
+        <label for="assigned_agent_id">Assigned agent</label><br>
+        <select id="assigned_agent_id" name="assigned_agent_id">
+            <option value="">— choose —</option>
+            {% for a in agents %}
+                <option value="{{ a.id }}" {% if form.assigned_agent_id|string == a.id|string %}selected{% endif %}>{{ a.name }}</option>
+            {% endfor %}
+        </select>
+        {% if errors.assigned_agent_id %}<span class="error">{{ errors.assigned_agent_id }}</span>{% endif %}
+    </p>
+
+    {# A new ticket has no values yet, so fall back to the design defaults: Medium and Other #}
+    {% set current_priority = form.priority or "Medium" %}
+    <p>
+        <label for="priority">Priority</label><br>
+        <select id="priority" name="priority">
+            {% for p in priorities %}
+                <option value="{{ p.value }}" {% if current_priority == p.value %}selected{% endif %}>{{ p.value }}</option>
+            {% endfor %}
+        </select>
+        {% if errors.priority %}<span class="error">{{ errors.priority }}</span>{% endif %}
+    </p>
+
+    {% set current_category = form.category or "Other" %}
+    <p>
+        <label for="category">Category</label><br>
+        <select id="category" name="category">
+            {% for c in categories %}
+                <option value="{{ c.value }}" {% if current_category == c.value %}selected{% endif %}>{{ c.value }}</option>
+            {% endfor %}
+        </select>
+        {% if errors.category %}<span class="error">{{ errors.category }}</span>{% endif %}
+    </p>
+
+    <button type="submit">Save</button>
+    <a href="{% if ticket %}/tickets/{{ ticket.id }}{% else %}/tickets{% endif %}">Cancel</a>
+</form>
+{% endblock %}

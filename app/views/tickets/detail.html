@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket #{{ ticket.id }}{% endblock %}
+
+{% block content %}
+<h1>#{{ ticket.id }} {{ ticket.title }}</h1>
+
+<p>
+    <strong>Status:</strong> {{ ticket.status.value }} ·
+    <strong>Priority:</strong> {{ ticket.priority.value }} ·
+    <strong>Category:</strong> {{ ticket.category.value }}
+</p>
+<p>
+    <strong>Customer:</strong> {{ ticket.customer.name }} ({{ ticket.customer.email }}) ·
+    <strong>Agent:</strong> {{ ticket.agent.name }}
+</p>
+<p>{{ ticket.description }}</p>
+
+<p>
+    <a href="/tickets/{{ ticket.id }}/edit">Edit</a>
+    <form method="post" action="/tickets/{{ ticket.id }}/delete" style="display:inline">
+        <button type="submit">Delete</button>
+    </form>
+    <a href="/tickets">Back to list</a>
+</p>
+
+<h2>Comments</h2>
+{% for c in ticket.comments %}
+    <div class="comment">
+        <p><strong>{{ c.agent.name }}</strong> · {{ c.created_at.strftime("%d.%m.%Y %H:%M") }}</p>
+        <p>{{ c.body }}</p>
+    </div>
+{% else %}
+    <p>No comments yet.</p>
+{% endfor %}
+
+<form method="post" action="/tickets/{{ ticket.id }}/comments">
+    <label for="body">Add a comment</label><br>
+    <textarea id="body" name="body" rows="3" cols="60"></textarea>
+    {% if comment_error %}<span class="error">{{ comment_error }}</span>{% endif %}
+    <br>
+    <button type="submit">Add comment</button>
+</form>
+{% endblock %}
